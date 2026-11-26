@@ -7,8 +7,8 @@ Trabalho Final Individual da disciplina de **Desenvolvimento Web II** — **IFRS
 ---
 
 ## 🔗 Links Oficiais de Entrega
-- **Repositório Git Público:** [https://github.com/SEU_USUARIO/street-art-shop](https://github.com/SEU_USUARIO/street-art-shop)
-- **Aplicação em Produção (Deploy):** [https://SEU_DOMINIO_AQUI](https://SEU_DOMINIO_AQUI)
+- **Repositório Git Público:** [https://github.com/AlexandreKonrad/StreetArt_Shop]
+- **Aplicação em Produção:** [https://alexandrekonrad.alwaysdata.net]
 
 ---
 

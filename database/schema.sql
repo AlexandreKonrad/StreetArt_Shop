@@ -1,9 +1,3 @@
-CREATE DATABASE IF NOT EXISTS street_art_shop 
-CHARACTER SET utf8mb4 
-COLLATE utf8mb4_unicode_ci;
-
-USE street_art_shop;
-
 CREATE TABLE user (
     id_user INT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(120) NOT NULL,
@@ -74,15 +68,11 @@ CREATE TABLE cart (
     CONSTRAINT fk_cart_product FOREIGN KEY (fk_id_product) REFERENCES product(id_product) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
--- =========================================================================
--- SEED
--- =========================================================================
--- Senha padrão para ambos os usuários abaixo: "123456"
 INSERT INTO user
     (name, email, password, role, accept_terms)
 VALUES
-    ('Admin Galeria', 'admin@streetart.com', '$2y$10$6B8mO/M8wN9yY5vK1xZ2u.7qJ8wL3pR4sT5uV6wX7yZ8aB9cD0eF.', 'ADMIN', 1),
-    ('Lucas Graffiti', 'lucas@streetart.com', '$2y$10$6B8mO/M8wN9yY5vK1xZ2u.7qJ8wL3pR4sT5uV6wX7yZ8aB9cD0eF.', 'CLIENT', 1);
+    ('Admin Galeria', 'admin@streetart.com', '$2y$10$9M.u7Jxrs3Hr6iRrZ47DGe5uYGHgRmShYoJa8mlh/bAfBYIzb2Tti', 'ADMIN', 1),
+    ('Lucas Graffiti', 'lucas@streetart.com', '$2y$10$9M.u7Jxrs3Hr6iRrZ47DGe5uYGHgRmShYoJa8mlh/bAfBYIzb2Tti', 'CLIENT', 1);
 
 INSERT INTO category
     (name, description)

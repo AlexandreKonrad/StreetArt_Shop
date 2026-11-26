@@ -44,6 +44,11 @@ class BrandController
     {
         $this->requireAdmin();
 
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            header('Location: ' . BASE_URL . '/index.php?module=brand&action=manage');
+            exit;
+        }
+
         $dto = BrandDTO::fromRequest($_POST);
 
         if (strlen($dto->brandName) < 2) {

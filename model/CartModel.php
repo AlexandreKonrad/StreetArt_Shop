@@ -25,16 +25,28 @@ class CartModel extends Model
 
     public function addOrIncrement(int $userId, int $productId, int $qtd = 1): bool
     {
+        $stockStmt = $this->db->prepare("SELECT stock FROM product WHERE id_product = :pid LIMIT 1");
+        $stockStmt->execute([':pid' => $productId]);
+        $row = $stockStmt->fetch();
+
+        if (!$row || (int)$row['stock'] <= 0) {
+            return false;
+        }
+
+        $maxStock = (int)$row['stock'];
+        $addQtd   = min(max(1, $qtd), $maxStock);
+
         $sql = "INSERT INTO cart (fk_id_user, fk_id_product, qtd)
                 VALUES (:uid, :pid, :qtd)
-                ON DUPLICATE KEY UPDATE qtd = qtd + :qtdUpdate";
+                ON DUPLICATE KEY UPDATE qtd = LEAST(qtd + :qtdUpdate, :maxStock)";
 
         $stmt = $this->db->prepare($sql);
         return $stmt->execute([
             ':uid'       => $userId,
             ':pid'       => $productId,
-            ':qtd'       => max(1, $qtd),
-            ':qtdUpdate' => max(1, $qtd),
+            ':qtd'       => $addQtd,
+            ':qtdUpdate' => $addQtd,
+            ':maxStock'  => $maxStock,
         ]);
     }
 
@@ -44,7 +56,11 @@ class CartModel extends Model
             return $this->removeItem($cartId, $userId);
         }
 
-        $sql = "UPDATE cart SET qtd = :qtd WHERE id_cart = :cid AND fk_id_user = :uid";
+        $sql = "UPDATE cart c
+                INNER JOIN product p ON p.id_product = c.fk_id_product
+                SET c.qtd = LEAST(:qtd, p.stock)
+                WHERE c.id_cart = :cid AND c.fk_id_user = :uid";
+
         $stmt = $this->db->prepare($sql);
         return $stmt->execute([
             ':qtd' => $qtd,

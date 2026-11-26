@@ -36,6 +36,11 @@ class UserController
 
     public function register(): void
     {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            header('Location: ' . BASE_URL . '/index.php?module=user&action=registerForm');
+            exit;
+        }
+
         $dto = UserDTO::fromRequest($_POST);
         $confirmPassword = $_POST['userPasswordConfirm'] ?? '';
 
@@ -93,6 +98,11 @@ class UserController
 
     public function login(): void
     {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            header('Location: ' . BASE_URL . '/index.php?module=user&action=loginForm');
+            exit;
+        }
+
         $email    = trim(strtolower($_POST['userEmail'] ?? ''));
         $password = $_POST['userPassword'] ?? '';
 
@@ -127,22 +137,27 @@ class UserController
         }
 
         $email = trim(strtolower($_POST['userEmail'] ?? ''));
-        $user = $this->userModel->findByEmail($email);
+        $user  = $this->userModel->findByEmail($email);
 
         if ($user) {
-            $token = bin2hex(random_bytes(16));
+            $token     = bin2hex(random_bytes(16));
             $expiresAt = date('Y-m-d H:i:s', strtotime('+1 hour'));
             $this->userModel->saveRecoveryToken($email, $token, $expiresAt);
-
             $resetLink = BASE_URL . "/index.php?module=user&action=resetForm&token={$token}";
-            @mail($email, 'Recuperação de Senha - StreetArt Shop', "Clique no link para redefinir sua senha: {$resetLink}");
-
-            Logger::log('user', 'sendRecovery', "Token gerado para {$email}");
-            $_SESSION['flash_success'] = "Instruções enviadas! (Link de teste local: {$resetLink})";
+            $subject   = 'Recuperacao de Senha - StreetArt Shop';
+            $body      = "Ola, {$user->userName}!\n\n"
+                       . "Recebemos uma solicitacao para redefinir sua senha na StreetArt Shop.\n"
+                       . "Acesse o link abaixo (valido por 1 hora) para criar uma nova senha:\n\n"
+                       . "{$resetLink}\n\n"
+                       . "Se voce nao solicitou esta alteracao, ignore este e-mail.";
+            $headers   = "From: noreply@streetart.com\r\nContent-Type: text/plain; charset=UTF-8";
+            $sent = @mail($email, $subject, $body, $headers);
+            Logger::log('user', 'sendRecovery', "Token gerado para {$email} | mail()=" . ($sent ? 'OK' : 'FAIL'));
         } else {
-            $_SESSION['flash_success'] = "Se o e-mail estiver cadastrado, você receberá as instruções";
+            Logger::log('user', 'sendRecovery_unknown', "Solicitacao para e-mail nao cadastrado: {$email}");
         }
-
+        
+        $_SESSION['flash_success'] = 'Se o e-mail informado estiver cadastrado, você receberá as instruções de recuperação em sua caixa de entrada.';
         header('Location: ' . BASE_URL . '/index.php?module=user&action=recoveryForm');
         exit;
     }
